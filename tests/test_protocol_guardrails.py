@@ -149,3 +149,46 @@ def test_audit_registry_and_certificate_timestamps_use_date_time_format():
     assert schemas["review_registry"]["properties"]["state_change_timestamp"]["format"] == "date-time"
     assert schemas["review_certificate"]["properties"]["issuance"]["properties"]["timestamp"]["format"] == "date-time"
     assert schemas["review_certificate"]["properties"]["reviewer_attestation"]["properties"]["attestation_timestamp"]["format"] == "date-time"
+
+def test_sha256_digest_with_trailing_newline_is_rejected():
+    record = {
+        "evidence_id": "EKE-EV-2026-001",
+        "source_class": "DOCUMENT",
+        "status": "INTEGRITY_CHECKED",
+        "review_id": "EKE-IR-2026-001",
+        "integrity": {
+            "algorithm": "SHA-256",
+            "digest": ("a" * 64) + "\\n",
+            "subject_reference": "repo:path/to/artifact",
+            "checked_at": "2026-12-14T12:00:00Z",
+            "checked_by": "reviewer:EKE-RV-2026-001",
+        },
+    }
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(record, EVIDENCE_SCHEMA)
+
+
+@pytest.mark.parametrize("status", ["FAILED", "NOT_PERFORMED"])
+def test_pass_rejects_failed_or_unperformed_multi_implementation(status):
+    record = copy.deepcopy(VALID_VERIFICATION)
+    record["outcome"] = "PASS"
+    record["status"] = "DETERMINED"
+    record["independence"]["status"] = "SATISFIED"
+    record["independence"]["conflict_of_interest"] = "NONE_DECLARED"
+    record["reproduction"]["status"] = "REPRODUCED"
+    record["multi_implementation"]["status"] = status
+
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(record, VERIFICATION_SCHEMA)
+
+
+def test_multi_implementation_references_must_be_distinct():
+    record = copy.deepcopy(VALID_VERIFICATION)
+    record["multi_implementation"] = {
+        "status": "SATISFIED",
+        "implementation_references": ["implementation:A", "implementation:A"],
+        "comparison_result": "equal",
+    }
+
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(record, VERIFICATION_SCHEMA)
