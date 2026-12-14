@@ -9,24 +9,41 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  compile:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m compileall -q scripts tests
 
-      - name: Install test dependencies
-        run: python -m pip install -r requirements-dev.txt
-
-      - name: Compile Python sources
-        run: python -m compileall -q scripts tests
-
-      - name: Run complete test suite
-        run: python -m pytest -q
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test_file:
+          - tests/active_review_schema_test.py
+          - tests/audit_log_schema_test.py
+          - tests/completed_review_schema_test.py
+          - tests/dispute_appeal_schema_test.py
+          - tests/evidence_schema_test.py
+          - tests/independent_verification_schema_test.py
+          - tests/review_application_schema_test.py
+          - tests/review_certificate_schema_test.py
+          - tests/review_registry_schema_test.py
+          - tests/review_schema_test.py
+          - tests/review_scope_schema_test.py
+          - tests/reviewer_requirements_schema_test.py
+          - tests/rsb_0001_integration_test.py
+          - tests/test_protocol_guardrails.py
+    name: pytest ${{ matrix.test_file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q "${{ matrix.test_file }}"
