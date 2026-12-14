@@ -176,7 +176,8 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "uniqueItems": true
         },
         "comparison_result": {
           "type": "string",
@@ -275,6 +276,19 @@
               "status": {
                 "enum": [
                   "REPRODUCED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "multi_implementation": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "SATISFIED",
                   "NOT_APPLICABLE"
                 ]
               }
