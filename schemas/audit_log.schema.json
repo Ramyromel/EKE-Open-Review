@@ -36,7 +36,8 @@
     },
     "event_timestamp": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "format": "date-time"
     },
     "review_id": {
       "type": "string",
