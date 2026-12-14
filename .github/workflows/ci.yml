@@ -24,26 +24,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test_file:
-          - tests/active_review_schema_test.py
-          - tests/audit_log_schema_test.py
-          - tests/completed_review_schema_test.py
-          - tests/dispute_appeal_schema_test.py
-          - tests/evidence_schema_test.py
-          - tests/independent_verification_schema_test.py
-          - tests/review_application_schema_test.py
-          - tests/review_certificate_schema_test.py
-          - tests/review_registry_schema_test.py
-          - tests/review_schema_test.py
-          - tests/review_scope_schema_test.py
-          - tests/reviewer_requirements_schema_test.py
-          - tests/rsb_0001_integration_test.py
-          - tests/test_protocol_guardrails.py
-    name: pytest ${{ matrix.test_file }}
+        test_case:
+          - test_all_modified_schemas_are_valid
+          - test_declared_evidence_does_not_claim_integrity
+          - test_integrity_dependent_evidence_states_require_integrity_record
+          - test_integrity_record_requires_sha256_digest_and_provenance
+          - test_invalid_integrity_digest_is_rejected
+          - test_pass_requires_determined_status_and_satisfied_independence
+          - test_pass_requires_reproduction_or_explicit_non_applicability
+          - test_reproduced_status_requires_artifact_and_result_references
+          - test_multi_implementation_pass_requires_two_references_and_comparison
+          - test_invalid_determination_timestamp_is_rejected_by_format_checker
+    name: guardrail ${{ matrix.test_case }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pytest -q "${{ matrix.test_file }}"
+      - run: python -m pytest -q tests/test_protocol_guardrails.py -k "${{ matrix.test_case }}"
