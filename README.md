@@ -47,6 +47,10 @@ accreditation, or independent verification by itself.
 - `docs/` — architecture documentation
 - `artifacts/` — controlled/generated artifacts
 
+## Implementation Status
+
+The [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) file maps each lifecycle stage to its actual repository evidence and states what remains unimplemented. This boundary is normative for project status claims.
+
 ## Independent Human Review
 
 A scoped review guide is available at [`docs/HUMAN_REVIEW_PACKAGE.md`](docs/HUMAN_REVIEW_PACKAGE.md). It defines the review boundary, reviewer questions, evidence expectations, and reproduction commands. It does not claim that an independent human review has already occurred.
