@@ -47,6 +47,22 @@ accreditation, or independent verification by itself.
 - `docs/` — architecture documentation
 - `artifacts/` — controlled/generated artifacts
 
+## Independent Human Review
+
+A scoped review guide is available at [`docs/HUMAN_REVIEW_PACKAGE.md`](docs/HUMAN_REVIEW_PACKAGE.md). It defines the review boundary, reviewer questions, evidence expectations, and reproduction commands. It does not claim that an independent human review has already occurred.
+
+## Local Validation
+
+Install the development dependencies and run the complete test suite:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m compileall -q scripts tests
+python -m pytest -q
+```
+
+The repository-wide validation workflow runs these checks on pushes and pull requests. RSB-0001 also has a separate reproduction workflow.
+
 ## Verification Rule
 
 A component must not be marked `VERIFIED` merely because it is
