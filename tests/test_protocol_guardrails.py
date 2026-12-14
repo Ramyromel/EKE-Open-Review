@@ -132,3 +132,20 @@ def test_invalid_determination_timestamp_is_rejected_by_format_checker():
         format_checker=jsonschema.FormatChecker(),
     )
     assert list(validator.iter_errors(record))
+
+def test_audit_registry_and_certificate_timestamps_use_date_time_format():
+    schema_paths = {
+        "audit_log": ROOT / "schemas" / "audit_log.schema.json",
+        "review_registry": ROOT / "schemas" / "review_registry.schema.json",
+        "review_certificate": ROOT / "schemas" / "review_certificate.schema.json",
+    }
+    schemas = {
+        name: json.loads(path.read_text(encoding="utf-8"))
+        for name, path in schema_paths.items()
+    }
+
+    assert schemas["audit_log"]["properties"]["event_timestamp"]["format"] == "date-time"
+    assert schemas["review_registry"]["properties"]["effective_timestamp"]["format"] == "date-time"
+    assert schemas["review_registry"]["properties"]["state_change_timestamp"]["format"] == "date-time"
+    assert schemas["review_certificate"]["properties"]["issuance"]["properties"]["timestamp"]["format"] == "date-time"
+    assert schemas["review_certificate"]["properties"]["reviewer_attestation"]["properties"]["attestation_timestamp"]["format"] == "date-time"
