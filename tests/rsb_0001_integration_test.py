@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -84,3 +85,11 @@ def test_no_verification_or_certification_claim_created():
     package_text = "\n".join(p.read_text(encoding="utf-8") for p in PACKAGE.rglob("*.md"))
     assert "CERTIFICATION_ISSUED" not in package_text
     assert "ATTESTED" not in package_text
+
+def test_controlled_artifact_sha256_matches_metadata():
+    metadata = json.loads((PACKAGE / "metadata.json").read_text(encoding="utf-8"))
+    artifact_path = ROOT / metadata["artifact_path"]
+
+    assert metadata["artifact_path"] == "04_EVIDENCE_PACKAGE/RSB-0001/RSB-0001.md"
+    assert metadata["integrity_scope"] == "SHA-256 of exact bytes at artifact_path in the same commit"
+    assert hashlib.sha256(artifact_path.read_bytes()).hexdigest() == metadata["integrity_sha256"]
