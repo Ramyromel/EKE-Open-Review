@@ -40,7 +40,8 @@
       "properties": {
         "timestamp": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "format": "date-time"
         },
         "issuer_reference": {
           "type": "string",
@@ -84,7 +85,8 @@
         },
         "attestation_timestamp": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "format": "date-time"
         }
       }
     },

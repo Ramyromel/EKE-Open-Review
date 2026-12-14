@@ -45,6 +45,64 @@
     "review_id": {
       "type": "string",
       "pattern": "^EKE-IR-[0-9]{4}-[0-9]{3}$"
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "digest",
+        "subject_reference",
+        "checked_at",
+        "checked_by"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "SHA-256"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "maxLength": 64
+        },
+        "subject_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checked_by": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "INTEGRITY_CHECKED",
+              "REVIEWED",
+              "REPRODUCED",
+              "CHALLENGED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "integrity"
+        ]
+      }
+    }
+  ]
 }

@@ -9,6 +9,10 @@ certification, or production readiness.
 ## [Unreleased]
 
 ### Added
+- Added repository-wide CI for compilation and the complete test suite.
+- Added negative tests and fail-closed JSON Schema constraints for evidence integrity and independent-verification outcomes.
+- Added RFC 3339 date-time format declarations for evidence, verification, audit, registry, and certificate timestamps.
+- Added a scoped independent human-review package and reproducible local test instructions.
 - Formalized the EKE Open Review evidence and review lifecycle architecture.
 - Added independent verification contract and schema definitions.
 - Added BABT certificate reference structure and validation fixtures.

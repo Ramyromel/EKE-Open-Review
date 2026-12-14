@@ -176,7 +176,8 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "uniqueItems": true
         },
         "comparison_result": {
           "type": "string",
@@ -198,7 +199,8 @@
         },
         "timestamp": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "format": "date-time"
         },
         "limitations": {
           "type": "array",
@@ -237,5 +239,129 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "DETERMINED"
+          },
+          "independence": {
+            "properties": {
+              "status": {
+                "const": "SATISFIED"
+              },
+              "conflict_of_interest": {
+                "const": "NONE_DECLARED"
+              }
+            },
+            "required": [
+              "status",
+              "conflict_of_interest"
+            ]
+          },
+          "reproduction": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "REPRODUCED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "multi_implementation": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "SATISFIED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reproduction": {
+            "properties": {
+              "status": {
+                "const": "REPRODUCED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "reproduction"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reproduction": {
+            "required": [
+              "artifact_reference",
+              "result_reference"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "multi_implementation": {
+            "properties": {
+              "status": {
+                "const": "SATISFIED"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "multi_implementation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "multi_implementation": {
+            "required": [
+              "implementation_references",
+              "comparison_result"
+            ],
+            "properties": {
+              "implementation_references": {
+                "minItems": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
